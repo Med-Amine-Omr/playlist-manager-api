@@ -35,6 +35,18 @@ PostgreSQL is started automatically through Docker Compose.
 
     ./mvnw verify
 
+## Branching strategy
+Simplified GitFlow:
+
+| Branch | Purpose |
+|---|---|
+| `main` | Production. Protected, receives only release PRs. Every merge is tagged `vX.Y.Z`. |
+| `develop` | Integration, default branch. Protected, receives only feature PRs. |
+| `feature/*` | One branch per milestone or feature, merged into `develop` through a PR. |
+| `release/*` | Version bump before going to production, merged into `main` through a PR. |
+
+Both protected branches require a pull request and a green CI.
+
 ## Roadmap
 - [x] v0.1.0 — Project foundation
 - [ ] v0.2.0 — Song catalog
