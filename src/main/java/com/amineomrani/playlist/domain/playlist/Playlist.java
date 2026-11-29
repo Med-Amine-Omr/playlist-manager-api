@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.amineomrani.playlist.domain.catalog.Song;
+import com.amineomrani.playlist.domain.catalog.SongId;
+import com.amineomrani.playlist.domain.playlist.exception.PlaylistFullException;
+import com.amineomrani.playlist.domain.playlist.exception.SongAlreadyInPlaylistException;
+import com.amineomrani.playlist.domain.playlist.exception.SongNotInPlaylistException;
 import com.amineomrani.playlist.domain.shared.DomainValidationException;
 import com.amineomrani.playlist.domain.shared.Guard;
 
@@ -13,6 +18,8 @@ import lombok.Getter;
 
 @Getter
 public class Playlist {
+
+	public static final int MAX_TRACKS = 500;
 
 	private PlaylistId id;
 	private Owner owner;
@@ -47,6 +54,52 @@ public class Playlist {
 		touch(now);
 	}
 
+	public void addSong(Song song, Instant now) {
+		Guard.notNull(song, "song");
+		if (contains(song.getId())) {
+			throw new SongAlreadyInPlaylistException(id, song.getId());
+		}
+		if (entries.size() >= MAX_TRACKS) {
+			throw new PlaylistFullException(id, MAX_TRACKS);
+		}
+		entries.add(new PlaylistEntry(song, now));
+		touch(now);
+	}
+
+	public void removeSong(SongId songId, Instant now) {
+		Guard.notNull(songId, "song id");
+		boolean removed = entries.removeIf(entry -> entry.song().getId().equals(songId));
+		if (!removed) {
+			throw new SongNotInPlaylistException(id, songId);
+		}
+		touch(now);
+	}
+
+	public void moveSong(int fromPosition, int toPosition, Instant now) {
+		checkPosition(fromPosition, "from position");
+		checkPosition(toPosition, "to position");
+		if (fromPosition == toPosition) {
+			return;
+		}
+		PlaylistEntry moved = entries.remove(fromPosition);
+		entries.add(toPosition, moved);
+		touch(now);
+	}
+
+	public boolean contains(SongId songId) {
+		return entries.stream().anyMatch(entry -> entry.song().getId().equals(songId));
+	}
+
+	private void checkPosition(int position, String label) {
+		if (entries.isEmpty()) {
+			throw new DomainValidationException("the playlist is empty, nothing to move");
+		}
+		if (position < 0 || position >= entries.size()) {
+			throw new DomainValidationException(
+					label + " must be between 0 and " + (entries.size() - 1) + ", got " + position);
+		}
+	}
+
 	private void touch(Instant now) {
 		Guard.notNull(now, "now");
 		if (now.isBefore(createdAt)) {
@@ -67,19 +120,19 @@ public class Playlist {
 		return Collections.unmodifiableList(entries);
 	}
 
-    @Override
-    public boolean equals(Object o) {
-        return this == o || (o instanceof Playlist other && id.equals(other.id));
-    }
+	@Override
+	public boolean equals(Object o) {
+		return this == o || (o instanceof Playlist other && id.equals(other.id));
+	}
 
-    @Override
-    public int hashCode() {
-        return id.hashCode();
-    }
+	@Override
+	public int hashCode() {
+		return id.hashCode();
+	}
 
-    @Override
-    public String toString() {
-        return "Playlist[" + id + ", " + details.name() + ", " + entries.size() + " tracks]";
-    }
+	@Override
+	public String toString() {
+		return "Playlist[" + id + ", " + details.name() + ", " + entries.size() + " tracks]";
+	}
 
 }
