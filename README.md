@@ -35,6 +35,23 @@ PostgreSQL is started automatically through Docker Compose.
 
     ./mvnw verify
 
+## Song catalog
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/songs?q=&genre=&page=&size=` | Search. `q` matches title, artist or album (case-insensitive). Sorted by artist, then title. |
+| GET | `/api/v1/songs/{id}` | Song details |
+| GET | `/api/v1/genres` | Available genres |
+
+Errors follow RFC 9457 (`application/problem+json`).
+
+**Demo data** — 60 songs loaded by Flyway (`V2__seed_demo_songs.sql`): 10 genres × 2 artists × 3 songs.
+This shape makes the SMART and GENRE_BALANCED shuffles demonstrable. Durations and BPMs are approximate.
+
+**Known limitations**
+- Accent-insensitive search (`beyonce` → `Beyoncé`) would require the PostgreSQL `unaccent` extension.
+- `LIKE '%text%'` does not use indexes; `pg_trgm` would be the next step for a large catalog.
+
 ## Branching strategy
 Simplified GitFlow:
 
