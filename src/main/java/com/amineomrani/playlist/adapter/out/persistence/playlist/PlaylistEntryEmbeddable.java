@@ -6,8 +6,10 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import lombok.NoArgsConstructor;
 
 @Embeddable
+@NoArgsConstructor
 public class PlaylistEntryEmbeddable {
 
 	@Column(name = "song_id", nullable = false)
