@@ -1,7 +1,9 @@
 package com.amineomrani.playlist.adapter.out.persistence.catalog;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -41,5 +43,18 @@ public class SongPersistenceAdapter implements SongRepository {
 		List<Song> songs = page.map(SongPersistenceMapper::toDomain).getContent();
 		return new PageResult<Song>(songs, page.getNumber(), page.getSize(), page.getTotalElements());
 	}
+
+	@Override
+    public List<Song> findAllById(Collection<SongId> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        
+        List<UUID> uuids = ids.stream().map(SongId::value).toList();
+        
+        return jpaRepository.findAllById(uuids).stream()
+                .map(SongPersistenceMapper::toDomain)
+                .toList();
+    }
 
 }

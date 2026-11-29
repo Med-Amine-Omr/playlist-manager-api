@@ -1,5 +1,7 @@
 package com.amineomrani.playlist.application.port.out;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import com.amineomrani.playlist.domain.catalog.Song;
@@ -13,5 +15,7 @@ public interface SongRepository {
 	Optional<Song> findById(SongId id);
 	
 	PageResult<Song> search(SongSearchCriteria criteria, PageQuery pageQuery);
+	
+	List<Song> findAllById(Collection<SongId> ids);
 
 }

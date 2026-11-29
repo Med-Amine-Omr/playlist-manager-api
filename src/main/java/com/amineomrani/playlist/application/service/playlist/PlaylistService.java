@@ -14,8 +14,8 @@ import com.amineomrani.playlist.domain.playlist.Owner;
 import com.amineomrani.playlist.domain.playlist.Playlist;
 import com.amineomrani.playlist.domain.playlist.PlaylistDetails;
 import com.amineomrani.playlist.domain.playlist.PlaylistId;
-import com.amineomrani.playlist.domain.playlist.PlaylistNotFoundException;
 import com.amineomrani.playlist.domain.playlist.PlaylistSearchCriteria;
+import com.amineomrani.playlist.domain.playlist.exception.PlaylistNotFoundException;
 import com.amineomrani.playlist.domain.shared.PageQuery;
 import com.amineomrani.playlist.domain.shared.PageResult;
 

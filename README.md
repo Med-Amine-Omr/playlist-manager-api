@@ -70,6 +70,22 @@ This shape makes the SMART and GENRE_BALANCED shuffles demonstrable. Durations a
 - Validation errors return a field → message map (`errors`) in the Problem Details body.
 - Visibility is stored and filterable, but not enforced: enforcing it requires authentication, out of scope.
 
+## Playlist tracks
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/playlists/{id}` | Playlist with its ordered tracks |
+| POST | `/api/v1/playlists/{id}/tracks` | Append a song `{"songId"}` → `409` if already present or playlist full (500) |
+| DELETE | `/api/v1/playlists/{id}/tracks/{songId}` | Remove a song |
+| POST | `/api/v1/playlists/{id}/tracks/move` | Move `{"fromPosition", "toPosition"}` (0-based) |
+
+Every operation returns the updated playlist.
+
+**Design notes**
+- The position is the index in the aggregate's entry list: no gaps or duplicates are possible by construction. Move semantics match Angular CDK's `moveItemInArray`.
+- Persisted with `@ElementCollection` + `@OrderColumn`. The `(playlist_id, song_id)` unique constraint is `DEFERRABLE INITIALLY DEFERRED`: a reordering temporarily duplicates a song between two UPDATEs, the constraint is checked at commit time.
+- No N+1: reading a playlist costs 3 queries, a page of playlists 4, whatever the number of tracks (`@BatchSize` on entries + songs loaded in a single `IN` query).
+
 ## Branching strategy
 Simplified GitFlow:
 
