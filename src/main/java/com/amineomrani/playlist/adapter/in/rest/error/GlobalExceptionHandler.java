@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.amineomrani.playlist.domain.shared.ConflictException;
 import com.amineomrani.playlist.domain.shared.DomainValidationException;
 import com.amineomrani.playlist.domain.shared.NotFoundException;
 
@@ -35,29 +36,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return problem;
 	}
 
-    @ExceptionHandler(OptimisticLockingFailureException.class)
-    ProblemDetail handleConcurrentModification(OptimisticLockingFailureException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "The resource was modified by someone else. Reload it and try again.");
-        problem.setTitle("Concurrent modification");
-        return problem;
-    }
+	@ExceptionHandler(ConflictException.class)
+	ProblemDetail handleConflict(ConflictException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+		problem.setTitle("Operation not allowed in the current state");
+		return problem;
+	}
 
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, HttpHeaders headers,
-            HttpStatusCode status, WebRequest request) {
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ProblemDetail handleConcurrentModification(OptimisticLockingFailureException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+				"The resource was modified by someone else. Reload it and try again.");
+		problem.setTitle("Concurrent modification");
+		return problem;
+	}
 
-        Map<String, String> errors = new LinkedHashMap<>();
-        ex.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
-        ProblemDetail problem = ex.getBody();
-        problem.setTitle("Validation failed");
-        problem.setDetail("One or more fields are invalid.");
-        problem.setProperty("errors", errors);
+		Map<String, String> errors = new LinkedHashMap<>();
+		ex.getBindingResult().getFieldErrors()
+				.forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
-        return handleExceptionInternal(ex, problem, headers, status, request);
-    }
+		ProblemDetail problem = ex.getBody();
+		problem.setTitle("Validation failed");
+		problem.setDetail("One or more fields are invalid.");
+		problem.setProperty("errors", errors);
+
+		return handleExceptionInternal(ex, problem, headers, status, request);
+	}
 
 }

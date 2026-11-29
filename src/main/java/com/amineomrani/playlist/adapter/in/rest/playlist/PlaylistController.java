@@ -72,10 +72,10 @@ public class PlaylistController {
 	}
 
 	@GetMapping("/{id}")
-	@Operation(summary = "Get a playlist")
-	PlaylistResponse getById(@PathVariable UUID id) {
-		return PlaylistResponse.from(getPlaylist.getById(new PlaylistId(id)));
-	}
+    @Operation(summary = "Get a playlist with its ordered tracks")
+    PlaylistDetailResponse getById(@PathVariable UUID id) {
+        return PlaylistDetailResponse.from(getPlaylist.getById(new PlaylistId(id)));
+    }
 
 	@PutMapping("/{id}")
 	@Operation(summary = "Update a playlist's details")
